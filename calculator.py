@@ -71,7 +71,7 @@ def main() -> None:
     calculator = Calculator()
     kinds: dict[str, OperationKind] = {"1": "income", "2": "expense"}
     labels = {"income": "Доход", "expense": "Расход"}
-    print("Калькулятор личных финансов")
+    print("AAAAAAAAAAAAAAAA")
 
     try:
         while True:
