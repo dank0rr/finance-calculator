@@ -1,7 +1,10 @@
 import unittest
+from contextlib import redirect_stdout
 from decimal import Decimal
+from io import StringIO
+from unittest.mock import patch
 
-from calculator import Calculator, Operation
+from calculator import Calculator, Operation, main
 
 
 class CalculatorTests(unittest.TestCase):
@@ -54,3 +57,16 @@ class CalculatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.calculator.add("expense", "12.00", "  ")
         self.assertEqual(self.calculator.history, ())
+
+    def test_retries_description_after_invalid_terminal_input(self) -> None:
+        invalid_input = UnicodeDecodeError("utf-8", b"\xd0", 0, 1, "invalid continuation byte")
+        output = StringIO()
+        responses = ["1", "1000", invalid_input, "\udcd0", "Зарплата", "3", "0"]
+
+        with patch("builtins.input", side_effect=responses) as read, redirect_stdout(output):
+            main()
+
+        prompts = [call.args[0] for call in read.call_args_list]
+        self.assertEqual(prompts.count("Сумма, руб.: "), 1)
+        self.assertEqual(prompts.count("Описание: "), 3)
+        self.assertIn("1000.00 руб. — Зарплата", output.getvalue())

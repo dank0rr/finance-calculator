@@ -55,6 +55,18 @@ class Calculator:
         return self.income - self.expenses
 
 
+def read_input(prompt: str) -> str:
+    while True:
+        try:
+            value = input(prompt)
+            # Some terminals pass undecodable bytes through as surrogate characters.
+            value.encode("utf-8")
+        except UnicodeError:
+            print("Не удалось прочитать строку. Введите её заново.")
+        else:
+            return value
+
+
 def main() -> None:
     calculator = Calculator()
     kinds: dict[str, OperationKind] = {"1": "income", "2": "expense"}
@@ -65,12 +77,12 @@ def main() -> None:
         while True:
             print(f"\nТекущий баланс: {calculator.balance:.2f} руб.")
             print("\n1. Добавить доход\n2. Добавить расход\n3. История\n4. Итоги\n0. Выход")
-            choice = input("Выберите действие: ").strip()
+            choice = read_input("Выберите действие: ").strip()
             if choice == "0":
                 return
             if choice in kinds:
-                amount = input("Сумма, руб.: ")
-                description = input("Описание: ")
+                amount = read_input("Сумма, руб.: ")
+                description = read_input("Описание: ")
                 try:
                     calculator.add(kinds[choice], amount, description)
                 except ValueError as error:
