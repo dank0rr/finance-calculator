@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import json
 import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -15,13 +14,14 @@ def download(url: str) -> bytes:
 
 
 def synchronize(repository: str, directory: Path) -> None:
-    release_url = f"https://api.github.com/repos/{repository}/releases/latest"
-    release = json.loads(download(release_url))
-    tag = release["tag_name"]
+    releases_url = f"https://github.com/{repository}/releases"
+    with urlopen(f"{releases_url}/latest", timeout=20) as response:
+        resolved_url = response.geturl()
+    tag = resolved_url.removeprefix(f"{releases_url}/tag/")
     if re.fullmatch(r"prod-[0-9a-f]{40}", tag) is None:
-        raise ValueError(f"Unexpected production release tag: {tag}")
+        raise ValueError(f"Unexpected production release URL: {resolved_url}")
 
-    asset_url = f"https://github.com/{repository}/releases/download/{tag}"
+    asset_url = f"{releases_url}/download/{tag}"
     manifest = download(f"{asset_url}/calculator.py.sha256").split()
     if (
         len(manifest) != 2
