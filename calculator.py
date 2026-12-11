@@ -52,7 +52,7 @@ class Calculator:
 
     @property
     def balance(self) -> Decimal:
-        return self.income + self.expenses
+        return self.income - self.expenses
 
 
 def read_input(prompt: str) -> str:
