@@ -33,6 +33,25 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Set up GitHub CLI
+        shell: bash
+        run: |
+          if command -v gh >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          version=2.106.0
+          archive="gh_${version}_linux_amd64.tar.gz"
+          checksums="gh_${version}_checksums.txt"
+          release_url="https://github.com/cli/cli/releases/download/v${version}"
+          cli_dir=$(mktemp -d "$RUNNER_TEMP/gh.XXXXXX")
+          cd "$cli_dir"
+
+          curl --fail --silent --show-error --location --retry 3 --remote-name "$release_url/$archive"
+          curl --fail --silent --show-error --location --retry 3 --remote-name "$release_url/$checksums"
+          awk -v archive="$archive" '$2 == archive' "$checksums" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$cli_dir/gh_${version}_linux_amd64/bin" >> "$GITHUB_PATH"
       - name: Publish the tested commit
         env:
           GH_TOKEN: ${{ github.token }}
