@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a tested finance calculator release every two minutes
+
+[Timer]
+OnBootSec=10s
+OnUnitActiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

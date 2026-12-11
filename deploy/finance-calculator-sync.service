@@ -1,0 +1,11 @@
+[Unit]
+Description=Install the latest tested finance calculator release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=finance-calculator
+StateDirectory=finance-calculator
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/lib/finance-calculator/sync_release.py dank0rr/finance-calculator /var/lib/finance-calculator
