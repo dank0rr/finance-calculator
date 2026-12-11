@@ -63,6 +63,7 @@ def main() -> None:
 
     try:
         while True:
+            print(f"\nТекущий баланс: {calculator.balance:.2f} руб.")
             print("\n1. Добавить доход\n2. Добавить расход\n3. История\n4. Итоги\n0. Выход")
             choice = input("Выберите действие: ").strip()
             if choice == "0":
